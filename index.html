@@ -20,9 +20,20 @@ function uygulamaIci(ua, tel) {
 }
 var TEL = hangi(navigator.userAgent, navigator.maxTouchPoints || 0), K = (/[?&]k=([a-z0-9_]{1,20})(?:&|$)/.exec(location.search) || [])[1];
 PLAY += K || 'site';
+// Ziyaret sayacı (GoatCounter: çerez yok, kişisel bilgi yok). Rakamlar: https://pawcity.goatcounter.com
+// Sayfalar: / düz giriş, /reklam /profil ... o linkten girenler. Olaylar: düğmeye basanlar ve mağazası kendiliğinden açılanlar.
+function say(yol, ad, olay) {
+  if (location.hostname !== 'pawcitygame.com' || navigator.webdriver) return; // bilgisayarda denerken sayma
+  var u = 'https://pawcity.goatcounter.com/count?p=' + encodeURIComponent(yol) + '&t=' + encodeURIComponent(ad) + '&e=' + !!olay +
+    '&r=' + encodeURIComponent(document.referrer) + '&s=' + screen.width + '&b=0&rnd=' + Math.random().toString(36).slice(2, 7);
+  try { if (navigator.sendBeacon && navigator.sendBeacon(u)) return; } catch (e) {}
+  new Image().src = u;
+}
+say(K ? '/' + K : '/', K ? 'Linkten giriş: ' + K : 'Siteye düz giriş');
 (function () {
   if (!K || !TEL) return;
   var link = TEL === 'ios' ? APPLE : PLAY;
+  say('otomatik-' + (TEL === 'ios' ? 'app-store' : 'google-play'), 'Mağaza kendiliğinden açıldı', true);
   if (!uygulamaIci(navigator.userAgent, TEL)) { location.replace(link); return; }
   // Uygulama içi tarayıcı: önce mağaza uygulamasını dene, açılmazsa mağazanın sayfasına git.
   var bekle = setTimeout(function () { if (!document.hidden) location.replace(link); }, 1500);
@@ -141,6 +152,7 @@ footer :focus-visible{outline-color:var(--erik)}
     </div>
     <div class="son">
       <span data-en="© 2026 Hamza Ali Erdemir. Free to play, shows ads and offers optional gold packs.">© 2026 Hamza Ali Erdemir. Ücretsizdir, reklam gösterir, isteyene altın paketi sunar.</span>
+      <span data-en="This site uses no cookies and counts visits anonymously.">Bu site çerez kullanmaz, ziyaretleri isimsiz sayar.</span>
       <a href="https://sites.google.com/view/pawcityprivacypolicy/ana-sayfa" data-en="Privacy policy">Gizlilik politikası</a>
       <a href="https://sites.google.com/view/pawcityprivacypolicy/ana-sayfa" data-en="Support and contact">Destek ve iletişim</a>
     </div>
@@ -156,8 +168,8 @@ footer :focus-visible{outline-color:var(--erik)}
     ['at', 'Ata bin', 'Ride a horse'], ['lunapark', 'Lunaparka git', 'Go to the fun park'],
     ['araba', 'Araba sür', 'Drive a car'], ['ucak', 'Şehrin üstünde uç', 'Fly over the city'],
   ].map(([r, tr, en]) => `<div><img src="o-${r}.webp" width="540" height="720" alt=""><p data-en="${en}">${tr}</p></div>`).join('');
-  for (const a of hepsi('.apple')) a.href = APPLE;
-  for (const a of hepsi('.play')) a.href = PLAY;
+  for (const a of hepsi('.apple')) { a.href = APPLE; a.onclick = () => say('buton-app-store', 'App Store düğmesine bastı', true); }
+  for (const a of hepsi('.play')) { a.href = PLAY; a.onclick = () => say('buton-google-play', 'Google Play düğmesine bastı', true); }
   for (const e of hepsi('[data-en]')) e.dataset.tr = e.textContent;
   for (const r of hepsi('[data-rozet]')) r.dataset.trAlt = r.alt;
   const sec = d => {
