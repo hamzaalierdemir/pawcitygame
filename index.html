@@ -3,34 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PawCity</title>
-<meta name="description" content="PawCity'yi telefonuna ücretsiz indir. iPhone, iPad ve Android.">
-<meta name="theme-color" content="#ffbe55">
-<meta property="og:title" content="PawCity: Ücretsiz indir">
-<meta property="og:description" content="Yavru kedini büyüt, sokak kedilerine bak, kocaman bir şehri gez.">
-<meta property="og:image" content="https://pawcitygame.com/paylasim.jpg">
-<meta property="og:url" content="https://pawcitygame.com/">
-<link rel="icon" href="simge.png">
-<style>
-*{box-sizing:border-box;margin:0}
-body{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px 22px;background:#ffbe55;color:#3a1536;text-align:center;font:18px/1.45 ui-rounded,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif}
-img{width:132px;height:132px;border-radius:30px;display:block}
-h1{font-size:44px;line-height:1.05;letter-spacing:-.02em}
-a{display:block;width:min(340px,86vw);background:#3a1536;color:#fff;text-decoration:none;font-weight:700;font-size:21px;border-radius:18px;padding:18px 24px}
-a:active{background:#5a2453}
-a:focus-visible{outline:3px solid #0f6671;outline-offset:3px}
-[hidden]{display:none}
-</style>
-</head>
-<body>
-<img src="simge.png" width="132" height="132" alt="">
-<h1>PawCity</h1>
-<p id="yazi">Ücretsiz indir</p>
-<a id="ios" href="https://apps.apple.com/app/id6852173319">App Store</a>
-<a id="android" href="https://play.google.com/store/apps/details?id=com.pawcity.game&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dlink">Google Play</a>
+<title>PawCity: Kedim, Şehrim</title>
 <script>
-// Telefona göre doğru mağazayı kendiliğinden açar. Bilgisayarda iki düğme de kalır.
-// Meta trafik reklamı mağaza linkini kabul etmiyor (#1487810), reklamda da bu sayfa kullanılır: pawcitygame.com/?k=reklam (Play Console'da utm_medium=reklam görünür).
+// Telefona göre doğru mağaza. Linkin sonunda ?k=... varsa (reklam, profil, hikâye) mağaza kendiliğinden açılır:
+//   pawcitygame.com/?k=reklam   Düz pawcitygame.com siteyi gösterir. Play Console'da utm_medium=reklam görünür.
+// (Meta trafik reklamı mağaza linkini doğrudan kabul etmiyor: #1487810)
+var APPLE = 'https://apps.apple.com/app/id6852173319', PLAY = 'https://play.google.com/store/apps/details?id=com.pawcity.game&referrer=utm_source%3Dinstagram%26utm_medium%3D';
 function hangi(ua, dokunma) {
   if (/android/i.test(ua)) return 'android';
   if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && dokunma > 1)) return 'ios'; // yeni iPad kendini Mac diye tanıtır
@@ -40,29 +18,158 @@ function hangi(ua, dokunma) {
 function uygulamaIci(ua, tel) {
   return tel === 'ios' ? !/safari\//i.test(ua) : /; wv\)|instagram|fban|fbav|tiktok|musical_ly/i.test(ua);
 }
+var TEL = hangi(navigator.userAgent, navigator.maxTouchPoints || 0), K = (/[?&]k=([a-z0-9_]{1,20})(?:&|$)/.exec(location.search) || [])[1];
+PLAY += K || 'site';
 (function () {
-  var ua = navigator.userAgent, tel = hangi(ua, navigator.maxTouchPoints || 0);
-  if (!/^tr/i.test(navigator.language || 'tr')) {
-    document.documentElement.lang = 'en';
-    document.title = 'PawCity: Free download';
-    document.getElementById('yazi').textContent = 'Free download';
-  }
-  var k = /[?&]k=([a-z0-9_]{1,20})(?:&|$)/.exec(location.search), and = document.getElementById('android');
-  if (k) and.href = and.href.replace('utm_medium%3Dlink', 'utm_medium%3D' + k[1]);
-  if (!tel) return;
-  document.getElementById(tel === 'ios' ? 'android' : 'ios').hidden = true;
-  var link = document.getElementById(tel).href;
-  if (!uygulamaIci(ua, tel)) { location.replace(link); return; }
+  if (!K || !TEL) return;
+  var link = TEL === 'ios' ? APPLE : PLAY;
+  if (!uygulamaIci(navigator.userAgent, TEL)) { location.replace(link); return; }
   // Uygulama içi tarayıcı: önce mağaza uygulamasını dene, açılmazsa mağazanın sayfasına git.
   var bekle = setTimeout(function () { if (!document.hidden) location.replace(link); }, 1500);
   addEventListener('pagehide', function () { clearTimeout(bekle); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(bekle); });
-  if (tel === 'ios') location.href = 'itms-apps://apps.apple.com/app/id6852173319';
-  else { // çerçeve içinde: desteklenmezse sayfa bozulmaz
+  if (TEL === 'ios') location.href = 'itms-apps://apps.apple.com/app/id6852173319';
+  else document.addEventListener('DOMContentLoaded', function () { // çerçeve içinde: desteklenmezse sayfa bozulmaz
     var c = document.createElement('iframe'); c.hidden = true;
     c.src = 'market://' + link.split('/store/apps/')[1]; document.body.appendChild(c);
-  }
+  });
 })();
+</script>
+<meta name="description" content="Kedileri kurtar, kayıp kedileri sahibine götür, kocaman şehri gez, çiftlikte çalış. PawCity iPhone, iPad ve Android'de ücretsiz.">
+<meta name="theme-color" content="#ff8a47">
+<meta property="og:title" content="PawCity: Kedim, Şehrim">
+<meta property="og:description" content="Kedileri kurtar, kocaman şehri gez. Ücretsiz indir!">
+<meta property="og:image" content="https://pawcitygame.com/paylasim.jpg">
+<meta property="og:url" content="https://pawcitygame.com/">
+<link rel="icon" href="simge.webp">
+<link rel="apple-touch-icon" href="simge.webp">
+<link rel="preload" as="image" href="kapak.webp">
+<style>
+:root{color-scheme:light;--gunes:#ffc93c;--erik:#3a1536;--turuncu:#ff8a47;--h:56px}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--erik);color:#fff;font:18px/1.5 ui-rounded,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+img,video{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:10px}
+h1,h2,.isim{font-family:ui-rounded,"SF Pro Rounded","Segoe UI Black","Arial Black",Roboto,system-ui,sans-serif;font-weight:900;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.kenar{padding-inline:max(5vw,20px)}
+.orta{max-width:1240px;margin-inline:auto}
+
+.kapak{position:relative;background:linear-gradient(115deg,#ff9a3d,#ff6b5e);color:var(--erik);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(100svh,820px)}
+.kapak>img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;position:absolute;inset:0 0 0 auto;width:54%;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
+.yazi{padding-block:88px 56px;align-self:center;position:relative}
+.isim{font-size:clamp(68px,9.6vw,136px);color:#fff;text-shadow:0 .05em 0 var(--erik)}
+.isim b{color:var(--gunes);font-weight:inherit}
+h1{font-size:clamp(28px,3.2vw,44px);margin-top:14px}
+.yazi p{font-size:19px;font-weight:600;max-width:27em;margin-top:14px}
+.dil{position:absolute;z-index:2;top:18px;right:max(5vw,20px);font:inherit;font-size:16px;font-weight:700;color:var(--erik);background:#fff;border:0;border-radius:99px;min-height:44px;padding:0 20px;cursor:pointer}
+.magaza{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.magaza a{display:block;height:var(--h);border-radius:9px;transition:transform .15s}
+.magaza a:hover{transform:translateY(-3px)}.magaza a:active{transform:scale(.96)}
+.magaza img{height:var(--h);width:auto}
+/* Google'ın resminin çevresindeki boşluk kırpılır ki iki düğme aynı boyda dursun */
+.play{overflow:hidden;width:calc(var(--h)*640/176)}
+.play img{height:calc(var(--h)*250/176);max-width:none;margin:calc(var(--h)*-38/176) 0 0 calc(var(--h)*-4/176)}
+[lang=en] .play{width:calc(var(--h)*560/164)}
+[lang=en] .play img{height:calc(var(--h)*250/164);margin:calc(var(--h)*-43/164) 0 0 calc(var(--h)*-44/164)}
+
+.oyna{padding-block:clamp(48px,7vw,96px)}
+.oyna .orta{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.telefon{border:10px solid #1d0a1b;border-radius:44px;overflow:hidden;background:#1d0a1b;box-shadow:0 0 0 3px #6d3a67}
+.telefon video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:34px}
+h2{font-size:clamp(34px,4.6vw,58px)}
+.kareler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
+.kareler div{position:relative;border-radius:20px;overflow:hidden;background:#54264f}
+.kareler img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.kareler p{position:absolute;inset:auto 0 0;padding:44px 12px 12px;font-weight:800;font-size:17px;line-height:1.15;background:linear-gradient(transparent,rgba(43,18,51,.92))}
+
+footer{background:var(--gunes);color:var(--erik);padding-block:clamp(44px,6vw,80px) 28px}
+footer .orta{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between}
+footer .magaza{margin-top:0}
+.son{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:16px;width:100%;margin-top:20px}
+.son a,.son span{padding:10px 0}.son span{margin-right:auto}
+footer :focus-visible{outline-color:var(--erik)}
+
+@media(max-width:980px){.oyna .orta{grid-template-columns:minmax(0,1fr)}.telefon{width:min(300px,78vw);margin-inline:auto}.oyna .orta>div:last-child{order:-1}}
+@media(max-width:760px){
+ :root{--h:54px}
+ .kapak{display:block;min-height:0;background:linear-gradient(#ff9a3d 30%,#ff6b5e)}
+ .kapak{padding-inline:0}
+ .kapak>img{position:static;width:100%;height:min(54svh,100vw);clip-path:none;object-position:50% 42%}
+ .yazi{padding:0 20px 36px;margin-top:-46px;text-align:center}
+ .isim{font-size:clamp(66px,21vw,96px)}
+ h1{margin-top:8px}.yazi p{margin-inline:auto;font-size:18px}
+ .magaza{justify-content:center;margin-top:22px}
+ .kareler{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ h2{text-align:center}footer .orta{justify-content:center}.son{justify-content:center;text-align:center}.son span{margin:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){.magaza a{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="kapak kenar">
+  <img src="kapak.webp" width="1024" height="1024" alt="">
+  <button class="dil" id="dil" type="button" data-en="Türkçe">English</button>
+  <div class="yazi">
+    <div class="isim">Paw<b>City</b></div>
+    <h1 data-en="My Cat, My City">Kedim, Şehrim</h1>
+    <p data-en="Save cats, bring lost ones home, and explore a big 3D city on foot, by bike, car and even plane.">Kedileri kurtar, kaybolanı evine götür. Kocaman 3D şehri yürüyerek, bisikletle, arabayla, hatta uçakla gez.</p>
+    <div class="magaza">
+      <a class="apple"><img data-rozet="appstore" src="appstore-tr.svg" width="151" height="40" alt="App Store'dan indir" data-en-alt="Download on the App Store"></a>
+      <a class="play"><img data-rozet="googleplay" src="googleplay-tr.png" width="646" height="250" alt="Google Play'den indir" data-en-alt="Get it on Google Play"></a>
+    </div>
+  </div>
+</header>
+
+<main class="oyna kenar">
+  <div class="orta">
+    <div class="telefon"><video id="v" src="oyun.mp4" poster="oyun.webp" width="540" height="960" autoplay muted loop playsinline preload="metadata" aria-label="PawCity"></video></div>
+    <div>
+      <h2 data-en="What will you do today?">Bugün ne yapacaksın?</h2>
+      <div class="kareler" id="kareler"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="kenar">
+  <div class="orta">
+    <h2 data-en="The cats are waiting!">Kediler seni bekliyor!</h2>
+    <div class="magaza">
+      <a class="apple"><img data-rozet="appstore" src="appstore-tr.svg" width="151" height="40" alt="App Store'dan indir" data-en-alt="Download on the App Store"></a>
+      <a class="play"><img data-rozet="googleplay" src="googleplay-tr.png" width="646" height="250" alt="Google Play'den indir" data-en-alt="Get it on Google Play"></a>
+    </div>
+    <div class="son">
+      <span data-en="© 2026 Hamza Ali Erdemir. Free to play, shows ads and offers optional gold packs.">© 2026 Hamza Ali Erdemir. Ücretsizdir, reklam gösterir, isteyene altın paketi sunar.</span>
+      <a href="https://sites.google.com/view/pawcityprivacypolicy/ana-sayfa" data-en="Privacy policy">Gizlilik politikası</a>
+      <a href="https://sites.google.com/view/pawcityprivacypolicy/ana-sayfa" data-en="Support and contact">Destek ve iletişim</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+  const kok = document.documentElement, hepsi = s => document.querySelectorAll(s);
+  document.getElementById('kareler').innerHTML = [
+    ['kayip', 'Kayıp kediyi bul', 'Find the lost cat'], ['agac', 'Ağaçtan kurtar', 'Save it from the tree'],
+    ['sev', 'Sokak kedisini sev', 'Pet a street cat'], ['ciftlik', 'Buğdayı biç', 'Harvest the wheat'],
+    ['at', 'Ata bin', 'Ride a horse'], ['lunapark', 'Lunaparka git', 'Go to the fun park'],
+    ['araba', 'Araba sür', 'Drive a car'], ['ucak', 'Şehrin üstünde uç', 'Fly over the city'],
+  ].map(([r, tr, en]) => `<div><img src="o-${r}.webp" width="540" height="720" alt=""><p data-en="${en}">${tr}</p></div>`).join('');
+  for (const a of hepsi('.apple')) a.href = APPLE;
+  for (const a of hepsi('.play')) a.href = PLAY;
+  for (const e of hepsi('[data-en]')) e.dataset.tr = e.textContent;
+  for (const r of hepsi('[data-rozet]')) r.dataset.trAlt = r.alt;
+  const sec = d => {
+    kok.lang = d;
+    document.title = d === 'tr' ? 'PawCity: Kedim, Şehrim' : 'PawCity: My Cat, My City';
+    for (const e of hepsi('[data-en]')) e.textContent = e.dataset[d];
+    for (const r of hepsi('[data-rozet]')) { r.src = r.dataset.rozet + '-' + d + (r.dataset.rozet === 'appstore' ? '.svg' : '.png'); r.alt = r.dataset[d + 'Alt']; }
+  };
+  if (!/^tr/i.test(navigator.language || 'tr')) sec('en');
+  document.getElementById('dil').onclick = () => sec(kok.lang === 'tr' ? 'en' : 'tr');
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { const v = document.getElementById('v'); v.autoplay = false; v.pause(); v.controls = true; }
+}
 </script>
 </body>
 </html>
