@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawCity</title>
+<meta name="description" content="PawCity'yi telefonuna ücretsiz indir. iPhone, iPad ve Android.">
+<meta name="theme-color" content="#ffbe55">
+<meta property="og:title" content="PawCity: Ücretsiz indir">
+<meta property="og:description" content="Yavru kedini büyüt, sokak kedilerine bak, kocaman bir şehri gez.">
+<meta property="og:image" content="https://pawcitygame.com/paylasim.jpg">
+<meta property="og:url" content="https://pawcitygame.com/">
+<link rel="icon" href="simge.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px 22px;background:#ffbe55;color:#3a1536;text-align:center;font:18px/1.45 ui-rounded,"SF Pro Rounded","Segoe UI",Roboto,system-ui,sans-serif}
+img{width:132px;height:132px;border-radius:30px;display:block}
+h1{font-size:44px;line-height:1.05;letter-spacing:-.02em}
+a{display:block;width:min(340px,86vw);background:#3a1536;color:#fff;text-decoration:none;font-weight:700;font-size:21px;border-radius:18px;padding:18px 24px}
+a:active{background:#5a2453}
+a:focus-visible{outline:3px solid #0f6671;outline-offset:3px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<img src="simge.png" width="132" height="132" alt="">
+<h1>PawCity</h1>
+<p id="yazi">Ücretsiz indir</p>
+<a id="ios" href="https://apps.apple.com/app/id6852173319">App Store</a>
+<a id="android" href="https://play.google.com/store/apps/details?id=com.pawcity.game&amp;referrer=utm_source%3Dinstagram%26utm_medium%3Dlink">Google Play</a>
+<script>
+// Telefona göre doğru mağazayı kendiliğinden açar. Bilgisayarda iki düğme de kalır.
+// Meta trafik reklamı mağaza linkini kabul etmiyor (#1487810), reklamda da bu sayfa kullanılır: pawcitygame.com/?k=reklam (Play Console'da utm_medium=reklam görünür).
+function hangi(ua, dokunma) {
+  if (/android/i.test(ua)) return 'android';
+  if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && dokunma > 1)) return 'ios'; // yeni iPad kendini Mac diye tanıtır
+  return '';
+}
+// Instagram, TikTok gibi uygulamaların kendi içindeki tarayıcı mı?
+function uygulamaIci(ua, tel) {
+  return tel === 'ios' ? !/safari\//i.test(ua) : /; wv\)|instagram|fban|fbav|tiktok|musical_ly/i.test(ua);
+}
+(function () {
+  var ua = navigator.userAgent, tel = hangi(ua, navigator.maxTouchPoints || 0);
+  if (!/^tr/i.test(navigator.language || 'tr')) {
+    document.documentElement.lang = 'en';
+    document.title = 'PawCity: Free download';
+    document.getElementById('yazi').textContent = 'Free download';
+  }
+  var k = /[?&]k=([a-z0-9_]{1,20})(?:&|$)/.exec(location.search), and = document.getElementById('android');
+  if (k) and.href = and.href.replace('utm_medium%3Dlink', 'utm_medium%3D' + k[1]);
+  if (!tel) return;
+  document.getElementById(tel === 'ios' ? 'android' : 'ios').hidden = true;
+  var link = document.getElementById(tel).href;
+  if (!uygulamaIci(ua, tel)) { location.replace(link); return; }
+  // Uygulama içi tarayıcı: önce mağaza uygulamasını dene, açılmazsa mağazanın sayfasına git.
+  var bekle = setTimeout(function () { if (!document.hidden) location.replace(link); }, 1500);
+  addEventListener('pagehide', function () { clearTimeout(bekle); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(bekle); });
+  if (tel === 'ios') location.href = 'itms-apps://apps.apple.com/app/id6852173319';
+  else { // çerçeve içinde: desteklenmezse sayfa bozulmaz
+    var c = document.createElement('iframe'); c.hidden = true;
+    c.src = 'market://' + link.split('/store/apps/')[1]; document.body.appendChild(c);
+  }
+})();
+</script>
+</body>
+</html>
